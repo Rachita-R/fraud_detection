@@ -877,12 +877,15 @@ def main() -> None:
     inject_custom_css()
     init_session_state()
 
-    artifacts = cached_load_artifacts()
-    metrics_bundle = load_saved_metrics()
-    if metrics_bundle is None:
-        metrics_bundle = train_and_save_models()
+    with st.spinner(
+        "Loading fraud detection models and data. First startup may retrain model artifacts..."
+    ):
+        artifacts = cached_load_artifacts()
+        metrics_bundle = load_saved_metrics()
+        if metrics_bundle is None:
+            metrics_bundle = train_and_save_models()
 
-    df, source, _ = cached_load_dataset(st.session_state["dataset_choice"])
+        df, source, _ = cached_load_dataset(st.session_state["dataset_choice"])
     best_model = metrics_bundle["best_model"]
     best_metrics = metrics_bundle["metrics"][best_model]
 

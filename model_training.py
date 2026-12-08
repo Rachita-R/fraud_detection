@@ -12,6 +12,7 @@ os.environ.setdefault("LOKY_MAX_CPU_COUNT", str(os.cpu_count() or 4))
 
 import joblib
 import numpy as np
+import sklearn
 from sklearn.ensemble import IsolationForest, RandomForestClassifier
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import (
@@ -182,6 +183,7 @@ def train_and_save_models(
         "imputer": prep["imputer"],
         "scaler": prep["scaler"],
         "feature_columns": prep["feature_columns"],
+        "scikit_learn_version": sklearn.__version__,
         "iso_score_min": float(np.percentile(iso_train_scores, 1)),
         "iso_score_max": float(np.percentile(iso_train_scores, 99.5)),
     }

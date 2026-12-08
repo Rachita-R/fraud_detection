@@ -4,11 +4,13 @@ from __future__ import annotations
 
 import json
 import math
+import warnings
 from typing import Any
 
 import joblib
 import numpy as np
 import pandas as pd
+import sklearn
 
 from model_training import (
     MODEL_FILES,
@@ -48,6 +50,26 @@ def load_prediction_artifacts(auto_train_if_missing: bool = False) -> dict[str, 
         train_and_save_models()
 
     preprocessor = joblib.load(PREPROCESSOR_PATH)
+    if preprocessor.get("scikit_learn_version") != sklearn.__version__:
+        if not auto_train_if_missing:
+            raise RuntimeError(
+                "Saved model artifacts were trained with a different scikit-learn version. "
+                "Run `python model_training.py` to rebuild them."
+            )
+        warnings.warn(
+            "Saved model artifacts were trained with a different or unrecorded "
+            "scikit-learn version; retraining them for this environment.",
+            RuntimeWarning,
+            stacklevel=2,
+        )
+        train_and_save_models()
+        preprocessor = joblib.load(PREPROCESSOR_PATH)
+        if preprocessor.get("scikit_learn_version") != sklearn.__version__:
+            raise RuntimeError(
+                "Model artifacts still do not match the installed scikit-learn version "
+                f"({sklearn.__version__}) after retraining."
+            )
+
     models = {
         name: joblib.load(MODELS_DIR / filename)
         for name, filename in MODEL_FILES.items()

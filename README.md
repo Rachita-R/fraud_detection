@@ -36,6 +36,7 @@ If `data/creditcard.csv` is not present, the system automatically generates and 
 - **Data Quality & Deduplication**: Missing target values and exact duplicate rows are removed before splitting.
 - **Stratified Split**: 80/20 train-test split preserving the original fraud ratio in both sets.
 - **Leak-Free Imputation & Scaling**: `SimpleImputer(strategy="median")` and `StandardScaler()` are fitted **only on the training split** and applied to the test set and live inference inputs.
+- **Version-Matched Artifacts**: Saved models record their scikit-learn version. If artifacts from another or unrecorded version are loaded, the app retrains them in the current environment to avoid incompatible serialized estimator state.
 - **SMOTE on Training Data Only**: Synthetic Minority Over-sampling Technique (`SMOTE`) balances the training set for supervised models; the test set remains untouched to reflect real-world class imbalance.
 - **Imbalanced Evaluation**: Models are evaluated on **Precision**, **Recall**, **F1-score**, **ROC-AUC**, and **Confusion Matrices** rather than relying on accuracy alone.
 
